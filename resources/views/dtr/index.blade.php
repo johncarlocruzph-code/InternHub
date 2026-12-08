@@ -12,6 +12,7 @@
                     <thead>
                         <tr class="border-b text-left">
                             <th class="p-2">Student</th>
+                            <th class="p-2">Student ID</th>
                             <th class="p-2">Date</th>
                             <th class="p-2">In</th>
                             <th class="p-2">Out</th>
@@ -24,6 +25,7 @@
                         @forelse ($entries as $entry)
                             <tr class="border-b">
                                 <td class="p-2">{{ $entry->user->name }}</td>
+                                <td class="p-2">{{ \App\Support\StudentId::display($entry->user->student_id, auth()->user()) }}</td>
                                 <td class="p-2">{{ $entry->entry_date }}</td>
                                 <td class="p-2">{{ $entry->time_in }}</td>
                                 <td class="p-2">{{ $entry->time_out }}</td>
@@ -44,7 +46,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="p-4 text-center text-gray-500">No entries yet.</td>
+                                <td colspan="8" class="p-4 text-center text-gray-500">No entries yet.</td>
                             </tr>
                         @endforelse
                     </tbody>

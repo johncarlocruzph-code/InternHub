@@ -36,6 +36,7 @@
                     <thead>
                         <tr class="border-b text-left">
                             <th class="p-2">Student</th>
+                            <th class="p-2">Student ID</th>
                             <th class="p-2">Title</th>
                             <th class="p-2">Type</th>
                             <th class="p-2">Status</th>
@@ -46,6 +47,7 @@
                         @forelse ($documents as $document)
                             <tr class="border-b">
                                 <td class="p-2">{{ $document->user->name }}</td>
+                                <td class="p-2">{{ \App\Support\StudentId::display($document->user->student_id, auth()->user()) }}</td>
                                 <td class="p-2">{{ $document->title }}</td>
                                 <td class="p-2">{{ $types[$document->type] ?? $document->type }}</td>
                                 <td class="p-2">{{ $document->status }}</td>
@@ -64,7 +66,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="p-4 text-center text-gray-500">No documents found.</td>
+                                <td colspan="6" class="p-4 text-center text-gray-500">No documents found.</td>
                             </tr>
                         @endforelse
                     </tbody>
