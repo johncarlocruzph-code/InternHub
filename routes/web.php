@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DtrEntryController;
 use App\Http\Controllers\ProfileController;
@@ -29,6 +30,15 @@ Route::middleware('auth')->group(function () {
         ->name('documents.store');
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])
         ->name('documents.download');
+});
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('index');
+    Route::get('/dtr', [AdminController::class, 'dtr'])->name('dtr');
+    Route::get('/documents', [AdminController::class, 'documents'])->name('documents');
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::patch('/dtr/{dtrEntry}/review', [AdminController::class, 'reviewDtr'])->name('dtr.review');
+    Route::patch('/documents/{document}/review', [AdminController::class, 'reviewDocument'])->name('documents.review');
 });
 
 require __DIR__.'/auth.php';
