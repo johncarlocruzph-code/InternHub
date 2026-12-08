@@ -11,13 +11,38 @@ class DtrEntryController extends Controller
 {
     public function index(Request $request)
     {
+        $filters = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
         $query = DtrEntry::with('user')->latest('entry_date');
 
         if ($request->user()->role !== 'admin') {
             $query->where('user_id', $request->user()->id);
         }
 
-        return view('dtr.index', ['entries' => $query->get()]);
+        if (! empty($filters['from'])) {
+            $query->where('entry_date', '>=', $filters['from']);
+        }
+
+        if (! empty($filters['to'])) {
+            $query->where('entry_date', '<=', $filters['to']);
+        }
+
+        $entries = $query->get();
+
+        $toMinutes = fn (string $time): int => ((int) substr($time, 0, 2)) * 60 + (int) substr($time, 3, 2);
+
+        $approvedMinutes = $entries
+            ->where('status', 'approved')
+            ->sum(fn ($entry) => $toMinutes($entry->time_out) - $toMinutes($entry->time_in));
+
+        return view('dtr.index', [
+            'entries' => $entries,
+            'filters' => $filters,
+            'approvedHours' => round($approvedMinutes / 60, 2),
+        ]);
     }
 
     public function create()
