@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DtrEntryController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,14 @@ Route::middleware('auth')->group(function () {
     Route::resource('dtr', DtrEntryController::class)
         ->except(['show'])
         ->parameters(['dtr' => 'dtrEntry']);
+
+    Route::resource('documents', DocumentController::class)
+        ->only(['index', 'create', 'destroy']);
+    Route::post('/documents', [DocumentController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('documents.store');
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download'])
+        ->name('documents.download');
 });
 
 require __DIR__.'/auth.php';
