@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\SecurityLogController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DtrEntryController;
 use App\Http\Controllers\ProfileController;
@@ -37,6 +38,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/dtr', [AdminController::class, 'dtr'])->name('dtr');
     Route::get('/documents', [AdminController::class, 'documents'])->name('documents');
     Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/security-log', [SecurityLogController::class, 'index'])->name('security-log');
     Route::patch('/dtr/{dtrEntry}/review', [AdminController::class, 'reviewDtr'])->name('dtr.review');
     Route::patch('/documents/{document}/review', [AdminController::class, 'reviewDocument'])->name('documents.review');
 });

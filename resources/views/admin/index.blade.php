@@ -24,6 +24,7 @@
                 <a href="{{ route('admin.dtr') }}" class="rounded bg-gray-800 px-4 py-2 text-white">Review DTR</a>
                 <a href="{{ route('admin.documents') }}" class="rounded bg-gray-800 px-4 py-2 text-white">Review documents</a>
                 <a href="{{ route('admin.users') }}" class="rounded bg-gray-800 px-4 py-2 text-white">Users</a>
+                <a href="{{ route('admin.security-log') }}" class="rounded bg-gray-800 px-4 py-2 text-white">Security log</a>
             </div>
         </div>
     </div>
