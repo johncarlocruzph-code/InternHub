@@ -1,58 +1,70 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# InternHub
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+OJT (internship) tracker built with Laravel for ITM 112 - Information Assurance and Security 2.
+Students log their daily time record (DTR) and upload weekly reports and certificates as PDF.
+An admin reviews and approves or rejects each entry and document.
 
-## About Laravel
+> Staging system for a class project. Use fake data only. No real student IDs, no real documents.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Roles
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Role | Can do |
+|---|---|
+| Student | Register, log in, manage only their own DTR entries and documents |
+| Admin | See all records, approve or reject entries and documents, see full student IDs |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Seeded test accounts (fake data)
 
-## Learning Laravel
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@internhub.test | Admin#Intern2026! |
+| Student 1 | student1@internhub.test | Student#One2026! |
+| Student 2 | student2@internhub.test | Student#Two2026! |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Fake student IDs for new registrations use the format `2026-00001` (four digits, a dash, five digits).
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Security features (Blue Team)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- Strong passwords: at least 12 characters with upper and lower case letters, a number, and a symbol
+- Role-based access control: `admin` middleware on all admin routes
+- Ownership checks with policies (prevents IDOR) on DTR entries and documents
+- Server-side validation on every form, and escaped output in Blade (`{{ }}`)
+- Search and filter use Eloquent bound queries (no raw SQL)
+- CSRF tokens on every form
+- Login rate limit (5 attempts) and registration rate limit (5 per minute per IP)
+- PDF-only uploads: type, content, and size (2 MB) checked, random file names, private storage, download only through an authorized route
+- Student ID stored encrypted, masked for everyone except admin
+- Security headers on every response
+- `APP_DEBUG=false` in production
+- Suspicious activity logged to `storage/logs/laravel.log` (failed logins, lockouts, access denied, CSRF failures)
 
-## Agentic Development
+## Run locally (Windows CMD)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+npm install
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Open http://127.0.0.1:8000
 
-## Contributing
+## Run the access-control tests
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```
+php artisan test --filter=AccessControlTest
+```
 
-## Code of Conduct
+## Rules for testers (Red Team)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- Test only your assigned target, only during the scheduled window
+- No denial of service, no dropping tables, no deleting other people's data, no locking out accounts
+- Capture safe proof-of-concept screenshots and logs only
+- Report findings using the template in `docs/redteam-checklist.md`
 
-## Security Vulnerabilities
+## Team
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+John Carlo Cruz, Francis Lawas, Michelle Amor Calzada, Joseph Tano, Dave Nino Edison Lato
