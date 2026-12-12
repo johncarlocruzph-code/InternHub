@@ -33,7 +33,14 @@ class RegisteredUserController extends Controller
         RateLimiter::hit($throttleKey, 60);
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => [
+                'required',
+                'string',
+                'min:5',
+                'max:255',
+                'regex:/^[\pL][\pL\s.\'-]*$/u',
+                'regex:/^\S+(\s+\S+)+$/',
+            ],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'student_id' => [
                 'required',
@@ -45,6 +52,8 @@ class RegisteredUserController extends Controller
                 },
             ],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'name.regex' => 'Enter your full name (first and last name) using letters only, for example: Juan Dela Cruz.',
         ]);
 
         $user = new User();
