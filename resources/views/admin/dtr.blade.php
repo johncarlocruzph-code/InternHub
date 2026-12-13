@@ -1,63 +1,62 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800">Review DTR Entries</h2>
+        <h2>Review time records</h2>
+        <p>Approve or reject each entry. Students can edit an entry only while it is pending.</p>
     </x-slot>
 
-    <div class="py-8">
-        <div class="mx-auto max-w-6xl sm:px-6 lg:px-8">
-            <a href="{{ route('admin.index') }}" class="mb-4 inline-block text-sm text-gray-600">&larr; Admin panel</a>
-
-            <div class="overflow-x-auto bg-white p-4 shadow sm:rounded-lg">
-                <table class="min-w-full text-sm">
-                    <thead>
-                        <tr class="border-b text-left">
-                            <th class="p-2">Student</th>
-                            <th class="p-2">Student ID</th>
-                            <th class="p-2">Date</th>
-                            <th class="p-2">In</th>
-                            <th class="p-2">Out</th>
-                            <th class="p-2">Task</th>
-                            <th class="p-2">Status</th>
-                            <th class="p-2">Review</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($entries as $entry)
-                            <tr class="border-b">
-                                <td class="p-2">{{ $entry->user->name }}</td>
-                                <td class="p-2">{{ \App\Support\StudentId::display($entry->user->student_id, auth()->user()) }}</td>
-                                <td class="p-2">{{ $entry->entry_date }}</td>
-                                <td class="p-2">{{ $entry->time_in }}</td>
-                                <td class="p-2">{{ $entry->time_out }}</td>
-                                <td class="p-2">{{ $entry->task_description }}</td>
-                                <td class="p-2">{{ $entry->status }}</td>
-                                <td class="p-2">
+    <div class="card">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Student ID</th>
+                        <th>Date</th>
+                        <th>Time in</th>
+                        <th>Time out</th>
+                        <th>Task</th>
+                        <th>Status</th>
+                        <th>Review</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($entries as $entry)
+                        <tr>
+                            <td>{{ $entry->user->name }}</td>
+                            <td class="num">{{ \App\Support\StudentId::display($entry->user->student_id, auth()->user()) }}</td>
+                            <td class="num">{{ $entry->entry_date }}</td>
+                            <td class="num">{{ $entry->time_in }}</td>
+                            <td class="num">{{ $entry->time_out }}</td>
+                            <td class="cell-wrap">{{ $entry->task_description }}</td>
+                            <td><x-status-badge :status="$entry->status" /></td>
+                            <td>
+                                <div class="row-actions">
                                     @if ($entry->status !== 'approved')
-                                        <form method="POST" action="{{ route('admin.dtr.review', $entry) }}" class="inline">
+                                        <form method="POST" action="{{ route('admin.dtr.review', $entry) }}">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="approved">
-                                            <button type="submit" class="text-green-700">Approve</button>
+                                            <button type="submit" class="link-ok">Approve</button>
                                         </form>
                                     @endif
                                     @if ($entry->status !== 'rejected')
-                                        <form method="POST" action="{{ route('admin.dtr.review', $entry) }}" class="inline">
+                                        <form method="POST" action="{{ route('admin.dtr.review', $entry) }}">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="rejected">
-                                            <button type="submit" class="ml-2 text-red-600">Reject</button>
+                                            <button type="submit" class="link-danger">Reject</button>
                                         </form>
                                     @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="p-4 text-center text-gray-500">No DTR entries yet.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="empty-row">No time records have been submitted yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 </x-app-layout>

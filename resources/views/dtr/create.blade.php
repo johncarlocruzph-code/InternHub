@@ -1,18 +1,18 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800">New DTR Entry</h2>
+        <h2>Add time entry</h2>
+        <p>Record one working day. An admin reviews it after you save.</p>
     </x-slot>
 
-    <div class="py-8">
-        <div class="mx-auto max-w-xl sm:px-6 lg:px-8">
-            <div class="bg-white p-6 shadow sm:rounded-lg">
-                <form method="POST" action="{{ route('dtr.store') }}">
-                    @csrf
-                    @include('dtr._form', ['entry' => null])
-                    <button type="submit" class="rounded bg-gray-800 px-4 py-2 text-white">Save entry</button>
-                    <a href="{{ route('dtr.index') }}" class="ml-3 text-sm text-gray-600">Cancel</a>
-                </form>
+    <div class="card card-pad form-narrow">
+        <form method="POST" action="{{ route('dtr.store') }}">
+            @csrf
+            @include('dtr._form', ['entry' => null])
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save entry</button>
+                <a href="{{ route('dtr.index') }}" class="btn btn-secondary">Cancel</a>
             </div>
-        </div>
+        </form>
     </div>
 </x-app-layout>

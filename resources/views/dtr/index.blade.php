@@ -1,80 +1,83 @@
+@php($isAdmin = auth()->user()->role === 'admin')
+
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800">Daily Time Record</h2>
+        <h2>Daily time record</h2>
+        <p>{{ $isAdmin ? 'Every student\'s time records.' : 'Your logged working days and their review status.' }}</p>
     </x-slot>
 
-    <div class="py-8">
-        <div class="mx-auto max-w-5xl sm:px-6 lg:px-8">
-            <a href="{{ route('dtr.create') }}" class="mb-4 inline-block rounded bg-gray-800 px-4 py-2 text-white">New entry</a>
+    <form method="GET" action="{{ route('dtr.index') }}" class="toolbar">
+        <div class="field-group">
+            <label for="from" class="field-label">From</label>
+            <input id="from" type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="field field-auto">
+        </div>
+        <div class="field-group">
+            <label for="to" class="field-label">To</label>
+            <input id="to" type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="field field-auto">
+        </div>
+        <button type="submit" class="btn btn-secondary">Apply filter</button>
+        <a href="{{ route('dtr.index') }}" class="link" style="align-self:center;">Reset</a>
 
-            <form method="GET" action="{{ route('dtr.index') }}" class="mb-4 flex flex-wrap items-end gap-2 bg-white p-4 shadow sm:rounded-lg">
-                <div>
-                    <label for="from" class="block text-xs text-gray-600">From</label>
-                    <input id="from" type="date" name="from" value="{{ $filters['from'] ?? '' }}"
-                           class="rounded-md border-gray-300 text-sm shadow-sm">
-                </div>
-                <div>
-                    <label for="to" class="block text-xs text-gray-600">To</label>
-                    <input id="to" type="date" name="to" value="{{ $filters['to'] ?? '' }}"
-                           class="rounded-md border-gray-300 text-sm shadow-sm">
-                </div>
-                <button type="submit" class="rounded bg-gray-800 px-4 py-2 text-sm text-white">Filter</button>
-                <a href="{{ route('dtr.index') }}" class="self-center text-sm text-gray-600">Reset</a>
-            </form>
+        <span class="toolbar-spacer"></span>
+        <a href="{{ route('dtr.create') }}" class="btn btn-primary">Add time entry</a>
+    </form>
 
-            @error('from') <p class="mb-2 text-sm text-red-600">{{ $message }}</p> @enderror
-            @error('to') <p class="mb-2 text-sm text-red-600">{{ $message }}</p> @enderror
+    @error('from') <p class="field-error">{{ $message }}</p> @enderror
+    @error('to') <p class="field-error">{{ $message }}</p> @enderror
 
-            <div class="mb-4 bg-white p-4 shadow sm:rounded-lg">
-                <p class="text-sm text-gray-600">Approved hours (in this list)</p>
-                <p class="text-2xl font-semibold">{{ $approvedHours }}</p>
-            </div>
+    <p class="summary-line">Approved hours in this list: <strong>{{ $approvedHours }}</strong></p>
 
-            <div class="overflow-x-auto bg-white p-4 shadow sm:rounded-lg">
-                <table class="min-w-full text-sm">
-                    <thead>
-                        <tr class="border-b text-left">
-                            <th class="p-2">Student</th>
-                            <th class="p-2">Student ID</th>
-                            <th class="p-2">Date</th>
-                            <th class="p-2">In</th>
-                            <th class="p-2">Out</th>
-                            <th class="p-2">Task</th>
-                            <th class="p-2">Status</th>
-                            <th class="p-2">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($entries as $entry)
-                            <tr class="border-b">
-                                <td class="p-2">{{ $entry->user->name }}</td>
-                                <td class="p-2">{{ \App\Support\StudentId::display($entry->user->student_id, auth()->user()) }}</td>
-                                <td class="p-2">{{ $entry->entry_date }}</td>
-                                <td class="p-2">{{ $entry->time_in }}</td>
-                                <td class="p-2">{{ $entry->time_out }}</td>
-                                <td class="p-2">{{ $entry->task_description }}</td>
-                                <td class="p-2">{{ $entry->status }}</td>
-                                <td class="p-2">
+    <div class="card">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        @if ($isAdmin)
+                            <th>Student</th>
+                            <th>Student ID</th>
+                        @endif
+                        <th>Date</th>
+                        <th>Time in</th>
+                        <th>Time out</th>
+                        <th>Task</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($entries as $entry)
+                        <tr>
+                            @if ($isAdmin)
+                                <td>{{ $entry->user->name }}</td>
+                                <td class="num">{{ \App\Support\StudentId::display($entry->user->student_id, auth()->user()) }}</td>
+                            @endif
+                            <td class="num">{{ $entry->entry_date }}</td>
+                            <td class="num">{{ $entry->time_in }}</td>
+                            <td class="num">{{ $entry->time_out }}</td>
+                            <td class="cell-wrap">{{ $entry->task_description }}</td>
+                            <td><x-status-badge :status="$entry->status" /></td>
+                            <td>
+                                <div class="row-actions">
                                     @can('update', $entry)
-                                        <a href="{{ route('dtr.edit', $entry) }}" class="text-blue-600">Edit</a>
+                                        <a href="{{ route('dtr.edit', $entry) }}" class="link">Edit</a>
                                     @endcan
                                     @can('delete', $entry)
-                                        <form method="POST" action="{{ route('dtr.destroy', $entry) }}" class="inline">
+                                        <form method="POST" action="{{ route('dtr.destroy', $entry) }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="ml-2 text-red-600">Delete</button>
+                                            <button type="submit" class="link-danger">Delete</button>
                                         </form>
                                     @endcan
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="p-4 text-center text-gray-500">No entries found.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="{{ $isAdmin ? 8 : 6 }}" class="empty-row">No time records found. Add an entry for each day you report for OJT.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 </x-app-layout>
