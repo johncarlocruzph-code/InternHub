@@ -10,25 +10,19 @@
                 <thead>
                     <tr>
                         <th>Student</th>
-                        <th>Student ID</th>
+                        <th>Review</th>
+                        <th>Status</th>
                         <th>Date</th>
                         <th>Time in</th>
                         <th>Time out</th>
                         <th>Task</th>
-                        <th>Status</th>
-                        <th>Review</th>
+                        <th>Student ID</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($entries as $entry)
                         <tr>
                             <td>{{ $entry->user->name }}</td>
-                            <td class="num">{{ \App\Support\StudentId::display($entry->user->student_id, auth()->user()) }}</td>
-                            <td class="num">{{ $entry->entry_date }}</td>
-                            <td class="num">{{ $entry->time_in }}</td>
-                            <td class="num">{{ $entry->time_out }}</td>
-                            <td class="cell-wrap">{{ $entry->task_description }}</td>
-                            <td><x-status-badge :status="$entry->status" /></td>
                             <td>
                                 <div class="row-actions">
                                     @if ($entry->status !== 'approved')
@@ -49,6 +43,12 @@
                                     @endif
                                 </div>
                             </td>
+                            <td><x-status-badge :status="$entry->status" /></td>
+                            <td class="num">{{ $entry->entry_date }}</td>
+                            <td class="num">{{ $entry->time_in }}</td>
+                            <td class="num">{{ $entry->time_out }}</td>
+                            <td class="cell-wrap">{{ $entry->task_description }}</td>
+                            <td class="num">{{ \App\Support\StudentId::display($entry->user->student_id, auth()->user()) }}</td>
                         </tr>
                     @empty
                         <tr>
