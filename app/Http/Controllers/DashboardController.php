@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Document;
 use App\Models\DtrEntry;
+use App\Support\Hours;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -22,19 +23,25 @@ class DashboardController extends Controller
             $documents->where('user_id', $user->id);
         }
 
-        $toMinutes = fn (string $time): int => ((int) substr($time, 0, 2)) * 60 + (int) substr($time, 3, 2);
+        $approvedHours = Hours::total((clone $entries)->where('status', 'approved')->get());
+        $pendingHours = Hours::total((clone $entries)->where('status', 'pending')->get());
 
-        $approvedMinutes = (clone $entries)
-            ->where('status', 'approved')
-            ->get()
-            ->sum(fn ($entry) => $toMinutes($entry->time_out) - $toMinutes($entry->time_in));
+        $required = $isAdmin ? null : $user->required_hours;
+        $remaining = $required !== null ? max(round($required - $approvedHours, 2), 0) : null;
+        $percent = ($required !== null && $required > 0)
+            ? (int) min(round(($approvedHours / $required) * 100), 100)
+            : 0;
 
         return view('dashboard', [
-            'approvedHours' => round($approvedMinutes / 60, 2),
+            'isAdmin' => $isAdmin,
+            'approvedHours' => $approvedHours,
+            'pendingHours' => $pendingHours,
+            'requiredHours' => $required,
+            'remainingHours' => $remaining,
+            'percent' => $percent,
             'pendingEntries' => (clone $entries)->where('status', 'pending')->count(),
             'documentCount' => (clone $documents)->count(),
             'recent' => (clone $entries)->with('user')->latest('entry_date')->limit(5)->get(),
-            'isAdmin' => $isAdmin,
         ]);
     }
 }

@@ -40,6 +40,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/documents', [AdminController::class, 'documents'])->name('documents');
     Route::get('/users', [AdminController::class, 'users'])->name('users');
     Route::get('/security-log', [SecurityLogController::class, 'index'])->name('security-log');
+    Route::patch('/users/{user}/review', [AdminController::class, 'reviewUser'])->name('users.review');
     Route::patch('/dtr/{dtrEntry}/review', [AdminController::class, 'reviewDtr'])->name('dtr.review');
     Route::patch('/documents/{document}/review', [AdminController::class, 'reviewDocument'])->name('documents.review');
 });

@@ -3,14 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\DtrEntry;
+use App\Support\Hours;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class DtrEntryController extends Controller
 {
+    private const MESSAGES = [
+        'entry_date.unique' => 'You already logged this date. Edit that entry or choose another date.',
+        'entry_date.before_or_equal' => 'The date cannot be in the future.',
+        'time_out.after' => 'Time out must be later than time in.',
+    ];
+
     public function index(Request $request)
     {
+        $user = $request->user();
+
         $filters = $request->validate([
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d'],
@@ -18,8 +27,8 @@ class DtrEntryController extends Controller
 
         $query = DtrEntry::with('user')->latest('entry_date');
 
-        if ($request->user()->role !== 'admin') {
-            $query->where('user_id', $request->user()->id);
+        if ($user->role !== 'admin') {
+            $query->where('user_id', $user->id);
         }
 
         if (! empty($filters['from'])) {
@@ -32,16 +41,26 @@ class DtrEntryController extends Controller
 
         $entries = $query->get();
 
-        $toMinutes = fn (string $time): int => ((int) substr($time, 0, 2)) * 60 + (int) substr($time, 3, 2);
+        $progress = null;
 
-        $approvedMinutes = $entries
-            ->where('status', 'approved')
-            ->sum(fn ($entry) => $toMinutes($entry->time_out) - $toMinutes($entry->time_in));
+        if ($user->role !== 'admin' && $user->required_hours !== null) {
+            $own = DtrEntry::where('user_id', $user->id)->get();
+            $approved = Hours::total($own->where('status', 'approved'));
+            $pending = Hours::total($own->where('status', 'pending'));
+
+            $progress = [
+                'required' => $user->required_hours,
+                'approved' => $approved,
+                'pending' => $pending,
+                'remaining' => max(round($user->required_hours - $approved, 2), 0),
+            ];
+        }
 
         return view('dtr.index', [
             'entries' => $entries,
             'filters' => $filters,
-            'approvedHours' => round($approvedMinutes / 60, 2),
+            'approvedHours' => Hours::total($entries->where('status', 'approved')),
+            'progress' => $progress,
         ]);
     }
 
@@ -60,7 +79,7 @@ class DtrEntryController extends Controller
             'time_in' => ['required', 'date_format:H:i'],
             'time_out' => ['required', 'date_format:H:i', 'after:time_in'],
             'task_description' => ['required', 'string', 'max:500'],
-        ]);
+        ], self::MESSAGES);
 
         $entry = new DtrEntry();
         $entry->user_id = $request->user()->id;
@@ -94,7 +113,7 @@ class DtrEntryController extends Controller
             'time_in' => ['required', 'date_format:H:i'],
             'time_out' => ['required', 'date_format:H:i', 'after:time_in'],
             'task_description' => ['required', 'string', 'max:500'],
-        ]);
+        ], self::MESSAGES);
 
         $dtrEntry->entry_date = $validated['entry_date'];
         $dtrEntry->time_in = $validated['time_in'];

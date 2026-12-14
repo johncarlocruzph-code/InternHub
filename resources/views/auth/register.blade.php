@@ -23,6 +23,14 @@
             <x-input-error :messages="$errors->get('student_id')" class="mt-2" />
         </div>
 
+        <!-- Required OJT hours -->
+        <div class="mt-4">
+            <x-input-label for="required_hours" :value="__('Required OJT hours')" />
+            <x-text-input id="required_hours" class="block mt-1 w-full" type="number" name="required_hours" :value="old('required_hours')" required min="1" max="1000" placeholder="486" />
+            <p class="field-hint">The total hours your school requires you to complete.</p>
+            <x-input-error :messages="$errors->get('required_hours')" class="mt-2" />
+        </div>
+
         <!-- Password -->
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />
@@ -36,6 +44,8 @@
             <x-text-input id="password_confirmation" class="block mt-1 w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
+
+        <p class="field-hint" style="margin-top: 1.25rem;">An admin reviews every new account. You can log in after it is approved.</p>
 
         <div class="flex items-center justify-end mt-4">
             <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md" href="{{ route('login') }}">

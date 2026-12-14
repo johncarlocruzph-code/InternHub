@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
         $student1->password = Hash::make('Student#One2026!');
         $student1->student_id = StudentId::encrypt('2026-00001');
         $student1->student_id_hash = StudentId::hash('2026-00001');
+        $student1->required_hours = 486;
         $student1->save();
 
         $student2 = new User();
@@ -32,6 +33,7 @@ class DatabaseSeeder extends Seeder
         $student2->password = Hash::make('Student#Two2026!');
         $student2->student_id = StudentId::encrypt('2026-00002');
         $student2->student_id_hash = StudentId::hash('2026-00002');
+        $student2->required_hours = 486;
         $student2->save();
     }
 }

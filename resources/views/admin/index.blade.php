@@ -7,6 +7,13 @@
     <div class="card">
         <div class="list-row">
             <div>
+                <h3>New accounts</h3>
+                <p>{{ $pendingUsers }} {{ $pendingUsers === 1 ? 'account is' : 'accounts are' }} waiting for approval.</p>
+            </div>
+            <a href="{{ route('admin.users') }}" class="btn btn-primary btn-sm">Review accounts</a>
+        </div>
+        <div class="list-row">
+            <div>
                 <h3>Time records</h3>
                 <p>{{ $pendingDtr }} {{ $pendingDtr === 1 ? 'entry is' : 'entries are' }} waiting for review.</p>
             </div>

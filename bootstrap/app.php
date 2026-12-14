@@ -22,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
+        $middleware->web(append: [
+            \App\Http\Middleware\EnsureAccountApproved::class,
+        ]);
+
         // Needed on Render, where HTTPS is handled by a proxy.
         $middleware->trustProxies(at: '*');
     })

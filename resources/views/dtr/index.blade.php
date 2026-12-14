@@ -6,6 +6,30 @@
         <p>{{ $isAdmin ? 'Every student\'s time records.' : 'Your logged working days and their review status.' }}</p>
     </x-slot>
 
+    @if ($progress)
+        <div class="card card-pad" style="margin-bottom: 1rem;">
+            <dl class="stat-row">
+                <div>
+                    <dt>Required hours</dt>
+                    <dd>{{ $progress['required'] }}</dd>
+                </div>
+                <div>
+                    <dt>Approved hours</dt>
+                    <dd>{{ $progress['approved'] }}</dd>
+                </div>
+                <div>
+                    <dt>Remaining hours</dt>
+                    <dd>{{ $progress['remaining'] }}</dd>
+                </div>
+                <div>
+                    <dt>Waiting for review</dt>
+                    <dd>{{ $progress['pending'] }}</dd>
+                </div>
+            </dl>
+            <p class="field-hint" style="margin-top: 0.9rem;">Remaining hours go down when an admin approves your entries.</p>
+        </div>
+    @endif
+
     <form method="GET" action="{{ route('dtr.index') }}" class="toolbar">
         <div class="field-group">
             <label for="from" class="field-label">From</label>
@@ -39,6 +63,7 @@
                         <th>Date</th>
                         <th>Time in</th>
                         <th>Time out</th>
+                        <th>Hours</th>
                         <th>Task</th>
                         <th>Status</th>
                         <th>Actions</th>
@@ -54,6 +79,7 @@
                             <td class="num">{{ $entry->entry_date }}</td>
                             <td class="num">{{ $entry->time_in }}</td>
                             <td class="num">{{ $entry->time_out }}</td>
+                            <td class="num">{{ round(\App\Support\Hours::minutes($entry->time_in, $entry->time_out) / 60, 2) }}</td>
                             <td class="cell-wrap">{{ $entry->task_description }}</td>
                             <td><x-status-badge :status="$entry->status" /></td>
                             <td>
@@ -73,7 +99,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $isAdmin ? 8 : 6 }}" class="empty-row">No time records found. Add an entry for each day you report for OJT.</td>
+                            <td colspan="{{ $isAdmin ? 9 : 7 }}" class="empty-row">No time records found. Add an entry for each day you report for OJT.</td>
                         </tr>
                     @endforelse
                 </tbody>

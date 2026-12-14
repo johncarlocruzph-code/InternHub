@@ -10,22 +10,59 @@
         </p>
     </x-slot>
 
-    <div class="card card-pad">
-        <dl class="stat-row">
-            <div>
-                <dt>Approved hours{{ $isAdmin ? ' (all students)' : '' }}</dt>
-                <dd>{{ $approvedHours }}</dd>
+    @if (! $isAdmin && $requiredHours !== null)
+        <div class="card card-pad">
+            <p class="summary-line" style="margin-bottom: 0.5rem;">
+                <strong>{{ $approvedHours }}</strong> of {{ $requiredHours }} hours completed ({{ $percent }}%)
+            </p>
+
+            <div style="height: 0.6rem; border-radius: 999px; background: #e3e9ef; overflow: hidden;">
+                <div style="height: 100%; width: {{ $percent }}%; background: var(--accent);"></div>
             </div>
-            <div>
-                <dt>Entries waiting for review</dt>
-                <dd>{{ $pendingEntries }}</dd>
-            </div>
-            <div>
-                <dt>Documents uploaded</dt>
-                <dd>{{ $documentCount }}</dd>
-            </div>
-        </dl>
-    </div>
+
+            <dl class="stat-row" style="margin-top: 1.25rem;">
+                <div>
+                    <dt>Required hours</dt>
+                    <dd>{{ $requiredHours }}</dd>
+                </div>
+                <div>
+                    <dt>Approved hours</dt>
+                    <dd>{{ $approvedHours }}</dd>
+                </div>
+                <div>
+                    <dt>Remaining hours</dt>
+                    <dd>{{ $remainingHours }}</dd>
+                </div>
+                <div>
+                    <dt>Waiting for review</dt>
+                    <dd>{{ $pendingHours }}</dd>
+                </div>
+            </dl>
+
+            @if ($pendingHours > 0)
+                <p class="field-hint" style="margin-top: 1rem;">
+                    If all your pending hours are approved, you will have {{ max(round($remainingHours - $pendingHours, 2), 0) }} hours left.
+                </p>
+            @endif
+        </div>
+    @else
+        <div class="card card-pad">
+            <dl class="stat-row">
+                <div>
+                    <dt>Approved hours{{ $isAdmin ? ' (all students)' : '' }}</dt>
+                    <dd>{{ $approvedHours }}</dd>
+                </div>
+                <div>
+                    <dt>Entries waiting for review</dt>
+                    <dd>{{ $pendingEntries }}</dd>
+                </div>
+                <div>
+                    <dt>Documents uploaded</dt>
+                    <dd>{{ $documentCount }}</dd>
+                </div>
+            </dl>
+        </div>
+    @endif
 
     <div class="toolbar" style="margin-top: 1.25rem;">
         <a href="{{ route('dtr.create') }}" class="btn btn-primary">Add time entry</a>

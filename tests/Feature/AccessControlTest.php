@@ -38,6 +38,18 @@ class AccessControlTest extends TestCase
         return $document;
     }
 
+    private function registrationData(array $overrides = []): array
+    {
+        return array_merge([
+            'name' => 'Secure User',
+            'email' => 'secure@example.com',
+            'student_id' => '2026-09998',
+            'required_hours' => 486,
+            'password' => 'Str0ng#Password2026',
+            'password_confirmation' => 'Str0ng#Password2026',
+        ], $overrides);
+    }
+
     public function test_guest_is_redirected_from_dtr_page(): void
     {
         $this->get('/dtr')->assertRedirect('/login');
@@ -99,40 +111,39 @@ class AccessControlTest extends TestCase
 
     public function test_weak_password_is_rejected_on_registration(): void
     {
-        $this->post('/register', [
-            'name' => 'Weak User',
+        $this->post('/register', $this->registrationData([
             'email' => 'weak@example.com',
             'student_id' => '2026-09997',
             'password' => 'weakpass',
             'password_confirmation' => 'weakpass',
-        ])->assertSessionHasErrors('password');
+        ]))->assertSessionHasErrors('password');
     }
 
     public function test_student_id_must_match_the_format(): void
     {
-        $this->post('/register', [
-            'name' => 'Format User',
+        $this->post('/register', $this->registrationData([
             'email' => 'format@example.com',
             'student_id' => '12345',
-            'password' => 'Str0ng#Password2026',
-            'password_confirmation' => 'Str0ng#Password2026',
-        ])->assertSessionHasErrors('student_id');
+        ]))->assertSessionHasErrors('student_id');
+    }
+
+    public function test_required_hours_must_be_provided(): void
+    {
+        $data = $this->registrationData(['email' => 'hours@example.com', 'student_id' => '2026-09996']);
+        unset($data['required_hours']);
+
+        $this->post('/register', $data)->assertSessionHasErrors('required_hours');
     }
 
     public function test_student_id_is_stored_encrypted(): void
     {
-        $this->post('/register', [
-            'name' => 'Secure User',
-            'email' => 'secure@example.com',
-            'student_id' => '2026-09998',
-            'password' => 'Str0ng#Password2026',
-            'password_confirmation' => 'Str0ng#Password2026',
-        ]);
+        $this->post('/register', $this->registrationData());
 
         $user = User::where('email', 'secure@example.com')->first();
 
         $this->assertNotNull($user);
         $this->assertNotSame('2026-09998', $user->student_id);
         $this->assertSame('2026-09998', StudentId::reveal($user->student_id));
+        $this->assertSame(486, (int) $user->required_hours);
     }
 }
