@@ -6,6 +6,10 @@ An admin reviews and approves or rejects each entry and document.
 
 > Staging system for a class project. Use fake data only. No real student IDs, no real documents.
 
+## Live Staging URL
+
+https://internhub-dar0.onrender.com
+
 ## Roles
 
 | Role | Can do |
@@ -39,32 +43,3 @@ Fake student IDs for new registrations use the format `2026-00001` (four digits,
 - Suspicious activity logged to `storage/logs/laravel.log` (failed logins, lockouts, access denied, CSRF failures)
 
 ## Run locally (Windows CMD)
-
-```
-composer install
-copy .env.example .env
-php artisan key:generate
-php artisan migrate:fresh --seed
-npm install
-npm run build
-php artisan serve
-```
-
-Open http://127.0.0.1:8000
-
-## Run the access-control tests
-
-```
-php artisan test --filter=AccessControlTest
-```
-
-## Rules for testers (Red Team)
-
-- Test only your assigned target, only during the scheduled window
-- No denial of service, no dropping tables, no deleting other people's data, no locking out accounts
-- Capture safe proof-of-concept screenshots and logs only
-- Report findings using the template in `docs/redteam-checklist.md`
-
-## Team
-
-John Carlo Cruz, Francis Lawas, Michelle Amor Calzada, Joseph Tano, Dave Nino Edison Lato
